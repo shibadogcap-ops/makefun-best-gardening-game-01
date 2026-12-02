@@ -512,30 +512,141 @@ function drawCrop(ctx, crop, stage, mature, r, palette, tick, age) {
 
   if (stage === 2) {
     // sprout with 2-4 leaves
-    const top = stem(ctx, cx, baseY, 22, sway);
+    const top = stem(ctx, cx, baseY, 35, sway);
     const n = 2 + (age % 3);
     for (let i = 0; i < n; i++) {
-      leaf(ctx, top.tx, top.ty + 4, 8, -0.9 + i * 0.6, green);
+      leaf(ctx, top.tx, top.ty + 7, 13, -0.9 + i * 0.6, green);
     }
     return;
   }
 
   if (!mature) {
-    // stage 3: leafy plant with buds
-    const top = stem(ctx, cx, baseY, 34, sway);
-    leaf(ctx, top.tx - 4, baseY - 12, 11, -1.1, green);
-    leaf(ctx, top.tx + 4, baseY - 20, 11, 1.0, green);
-    leaf(ctx, top.tx, top.ty + 8, 12, -0.2, green);
-    // buds
-    ctx.fillStyle = crop ? (CROP_COLORS[crop.id] ?? '#fff') : '#fff';
-    circle(ctx, top.tx - 3, top.ty - 2, 3.5);
-    circle(ctx, top.tx + 4, top.ty - 5, 3);
-    ctx.fill();
+    // stage 3: grown plant, not yet mature — per-crop art
+    drawGrownCrop(ctx, crop ? crop.id : null, cx, baseY, tick, sway, green);
     return;
   }
 
   // mature: full plant with visible produce
   drawMatureCrop(ctx, crop.id, cx, baseY, tick, sway, green);
+}
+
+function drawGrownCrop(ctx, id, cx, baseY, tick, sway, green) {
+  const swayT = Math.sin(tick * 0.05) * 2;
+
+  switch (id) {
+    case 'corn': {
+      // tall stalk reaching most of the bed, with several long leaves
+      const top = stem(ctx, cx, baseY, 60, swayT * 1.4);
+      leaf(ctx, top.tx - 8, baseY - 14, 17, -1.5, green);
+      leaf(ctx, top.tx + 8, baseY - 20, 17, 1.5, green);
+      leaf(ctx, top.tx - 6, baseY - 30, 15, -1.8, green);
+      leaf(ctx, top.tx + 6, baseY - 36, 15, 1.8, green);
+      leaf(ctx, top.tx, baseY - 46, 14, -0.4, green);
+      leaf(ctx, top.tx, top.ty + 10, 13, 0.4, green);
+      break;
+    }
+    case 'tomato': {
+      // bushy plant with many leaves and small green buds
+      stem(ctx, cx, baseY, 24, sway);
+      for (let i = 0; i < 8; i++) {
+        leaf(ctx, cx - 24 + i * 7, baseY - 6 - ((i * 7) % 3) * 10 - (i % 2) * 4, 12, -1.3 + (i % 4) * 0.55, green);
+      }
+      ctx.fillStyle = '#2e6b34';
+      for (const [bx, by] of [[-12, -30], [4, -38], [18, -26]]) {
+        circle(ctx, cx + bx, baseY + by, 3.5);
+        ctx.fill();
+      }
+      break;
+    }
+    case 'sunflower': {
+      // tall stalk with a closed green bud head
+      const top = stem(ctx, cx, baseY, 58, swayT);
+      leaf(ctx, top.tx - 8, baseY - 20, 14, -1.4, green);
+      leaf(ctx, top.tx + 8, baseY - 28, 14, 1.4, green);
+      leaf(ctx, top.tx, baseY - 38, 13, -0.3, green);
+      const hx = top.tx, hy = top.ty - 4;
+      ctx.fillStyle = green;
+      for (let p = 0; p < 6; p++) {
+        const a = (p / 6) * Math.PI * 2;
+        ctx.save();
+        ctx.translate(hx, hy);
+        ctx.rotate(a);
+        ctx.beginPath();
+        ctx.ellipse(0, -8, 3, 7, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+      circle(ctx, hx, hy, 9);
+      ctx.fill();
+      ctx.fillStyle = '#2e6b34';
+      circle(ctx, hx, hy, 4);
+      ctx.fill();
+      break;
+    }
+    case 'pumpkin':
+    case 'winter-melon': {
+      // spreading vines with large round leaves across the bed
+      const vineCol = id === 'pumpkin' ? '#3f8f3a' : '#5f8f7a';
+      ctx.strokeStyle = vineCol;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(cx - 44, baseY - 2);
+      ctx.quadraticCurveTo(cx, baseY - 16, cx + 44, baseY - 6);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(cx - 28, baseY - 4);
+      ctx.quadraticCurveTo(cx + 8, baseY - 26, cx + 38, baseY - 12);
+      ctx.stroke();
+      ctx.lineWidth = 2;
+      for (const [ox, oy, lr] of [[-38, 0, 11], [-16, -12, 12], [6, -4, 11], [26, -16, 12], [42, -4, 10]]) {
+        const lx = cx + ox, ly = baseY + oy;
+        ctx.beginPath();
+        ctx.moveTo(lx, ly + lr * 0.6);
+        ctx.lineTo(lx, ly + lr + 5);
+        ctx.stroke();
+        ctx.fillStyle = green;
+        circle(ctx, lx, ly, lr);
+        ctx.fill();
+      }
+      break;
+    }
+    case 'strawberry': {
+      // leafy mound with small white flower dots
+      for (let i = 0; i < 9; i++) {
+        leaf(ctx, cx - 26 + i * 6.5, baseY - 4 - ((i * 5) % 3) * 8, 11, -1.2 + (i % 5) * 0.5, green);
+      }
+      ctx.fillStyle = '#ffffff';
+      for (const [fx, fy] of [[-12, -18], [4, -24], [18, -14], [-2, -12]]) {
+        circle(ctx, cx + fx, baseY + fy, 2.5);
+        ctx.fill();
+      }
+      break;
+    }
+    case 'turnip':
+    case 'carrot': {
+      // full leafy green top
+      const top = stem(ctx, cx, baseY, 30, sway);
+      for (let i = 0; i < 6; i++) {
+        leaf(ctx, top.tx - 10 + i * 4, baseY - 8 - (i % 3) * 9, 12, -1.3 + i * 0.45, green);
+      }
+      // small shoulder peeking at the soil line
+      ctx.fillStyle = id === 'carrot' ? '#f28c28' : '#d9d2ee';
+      ctx.beginPath();
+      ctx.ellipse(cx, baseY - 3, 10, 5, 0, 0, Math.PI * 2);
+      ctx.fill();
+      break;
+    }
+    default: {
+      // generic leafy plant
+      const top = stem(ctx, cx, baseY, 44, swayT);
+      leaf(ctx, top.tx - 8, baseY - 16, 14, -1.3, green);
+      leaf(ctx, top.tx + 8, baseY - 24, 14, 1.3, green);
+      leaf(ctx, top.tx, top.ty + 10, 13, -0.2, green);
+      ctx.fillStyle = CROP_COLORS[id] ?? '#fff';
+      circle(ctx, top.tx, top.ty - 5, 5);
+      ctx.fill();
+    }
+  }
 }
 
 function drawMatureCrop(ctx, id, cx, baseY, tick, sway, green) {
