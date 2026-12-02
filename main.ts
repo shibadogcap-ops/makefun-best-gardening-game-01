@@ -4,7 +4,10 @@
 
 import { cpSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { buildDossier, DossierError } from './vendor/makefun-game.ts';
+
+const here = fileURLToPath(new URL('.', import.meta.url));
 
 const CAPS = {
   text_max_bytes: 163840,
@@ -19,7 +22,7 @@ function main(): void {
   mkdirSync(outDir, { recursive: true });
 
   for (const name of ['game', 'screenshots']) {
-    cpSync(name, join(outDir, name), { recursive: true });
+    cpSync(join(here, name), join(outDir, name), { recursive: true });
   }
 
   const dossier = buildDossier(outDir, CAPS);
